@@ -20,6 +20,9 @@ return {
 		formatters_by_ft = {
 			lua = { "stylua" },
 			rust = { "rustfmt" },
+			c = { "clang-format" },
+			cpp = { "clang-format" },
+			fortran = { "fprettify", "findent", stop_after_first = true },
 			javascript = { "prettier" },
 			javascriptreact = { "prettier" },
 			typescript = { "prettier" },

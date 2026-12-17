@@ -9,6 +9,11 @@ return {
 				return vim.fs.root(file, {
 					"package.json",
 					"Cargo.toml",
+					"CMakeLists.txt",
+					"compile_commands.json",
+					"Makefile",
+					"fpm.toml",
+					".fortls",
 					".git",
 				}) or vim.fn.getcwd()
 			end
@@ -39,6 +44,37 @@ return {
 					end,
 
 					cwd = "${workspaceFolder}",
+					stopOnEntry = false,
+				},
+			}
+
+			dap.configurations.cpp = {
+				{
+					name = "Launch C/C++ program",
+					type = "codelldb",
+					request = "launch",
+
+					program = function()
+						return vim.fn.input("Path to executable: ", project_root() .. "/", "file")
+					end,
+
+					cwd = project_root,
+					stopOnEntry = false,
+				},
+			}
+			dap.configurations.c = dap.configurations.cpp
+
+			dap.configurations.fortran = {
+				{
+					name = "Launch Fortran program",
+					type = "codelldb",
+					request = "launch",
+
+					program = function()
+						return vim.fn.input("Path to executable: ", project_root() .. "/", "file")
+					end,
+
+					cwd = project_root,
 					stopOnEntry = false,
 				},
 			}

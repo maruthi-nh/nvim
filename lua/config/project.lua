@@ -1,5 +1,5 @@
 vim.api.nvim_create_user_command("ProjectRoot", function()
-  local root = vim.fs.root(0, { "package.json", "Cargo.toml", ".git" })
+  local root = vim.fs.root(0, { "package.json", "Cargo.toml", "CMakeLists.txt", "compile_commands.json", "Makefile", "fpm.toml", ".fortls", ".git" })
 
   if root then
     print(root)

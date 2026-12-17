@@ -35,10 +35,25 @@ return {
         capabilities = capabilities,
       })
 
+      vim.lsp.config("clangd", {
+        capabilities = capabilities,
+        cmd = {
+          "clangd",
+          "--background-index",
+          "--clang-tidy",
+        },
+      })
+
+      vim.lsp.config("fortls", {
+        capabilities = capabilities,
+      })
+
       vim.lsp.enable("ts_ls")
       vim.lsp.enable("rust_analyzer")
       vim.lsp.enable("lua_ls")
       vim.lsp.enable("eslint")
+      vim.lsp.enable("clangd")
+      vim.lsp.enable("fortls")
     end,
   },
 }

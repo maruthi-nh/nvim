@@ -26,7 +26,7 @@ return {
         "<leader>rr",
         function()
           vim.cmd("update")
-          local root = vim.fs.root(0, { "Cargo.toml", "package.json", ".git" }) or vim.fn.getcwd()
+          local root = vim.fs.root(0, { "Cargo.toml", "package.json", "CMakeLists.txt", "compile_commands.json", "Makefile", "fpm.toml", ".fortls", ".git" }) or vim.fn.getcwd()
           require("overseer").run_task({ cwd = root, search_params = { dir = root } })
         end,
         desc = "Select project task or npm script",

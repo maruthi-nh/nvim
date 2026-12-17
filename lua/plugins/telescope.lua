@@ -1,6 +1,6 @@
 local function search_root()
   return vim.fs.root(0, { ".git" })
-    or vim.fs.root(0, { "Cargo.toml", "package.json" })
+    or vim.fs.root(0, { "Cargo.toml", "package.json", "CMakeLists.txt", "compile_commands.json", "Makefile", "fpm.toml", ".fortls" })
     or vim.fn.getcwd()
 end
 

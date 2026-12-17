@@ -9,7 +9,7 @@ function M.check()
   end
 
   vim.health.start("External executables")
-  for _, command in ipairs({ "git", "rg", "fd", "node", "npm", "cargo", "rustc", "rustfmt", "cc", "curl", "tar", "tree-sitter" }) do
+  for _, command in ipairs({ "git", "rg", "fd", "node", "npm", "cargo", "rustc", "rustfmt", "cc", "c++", "curl", "tar", "tree-sitter" }) do
     local path = vim.fn.exepath(command)
     if path ~= "" then
       vim.health.ok(command .. ": " .. path)

@@ -1,6 +1,6 @@
 # Neovim configuration
 
-A lightweight, modular Lua configuration managed by lazy.nvim, with tools for JavaScript, TypeScript, Rust, and Lua development.
+A lightweight, modular Lua configuration managed by lazy.nvim, with tools for JavaScript, TypeScript, Rust, C/C++, Fortran, and Lua development.
 
 ## Features
 
@@ -11,12 +11,12 @@ A lightweight, modular Lua configuration managed by lazy.nvim, with tools for Ja
 | File navigation | Oil provides an editable directory buffer; Telescope searches files, file contents, open buffers, recent files, and help. |
 | Build and test | Overseer manages Cargo commands and discovered project tasks/npm scripts; vim-test runs nearest tests, file tests, suites, and previous tests in a terminal split. |
 | Project replacement | grug-far provides a searchable results preview and explicit replacement actions across project files. |
-| Language support | Native Neovim LSP configurations enable `ts_ls`, `rust_analyzer`, `lua_ls`, and `eslint`, with hover, definitions, references, rename, code actions, and symbol search. Mason installs the servers automatically. Lazydev supplies Neovim API and plugin library support while editing Lua configuration files. |
+| Language support | Native Neovim LSP configurations enable `ts_ls`, `rust_analyzer`, `lua_ls`, `eslint`, `clangd`, and `fortls`, with hover, definitions, references, rename, code actions, and symbol search. Mason installs the servers automatically. Lazydev supplies Neovim API and plugin library support while editing Lua configuration files. |
 | Diagnostics | Inline messages, gutter signs, underlines, severity sorting, floating details, and navigation between diagnostics. Diagnostics do not refresh during insert mode. |
 | Completion | nvim-cmp offers language-server, snippet, buffer, and filesystem-path suggestions. |
 | Snippets | LuaSnip loads VS Code-style snippets from friendly-snippets and supports expanding snippets and jumping through placeholders. |
 | Editing helpers | Automatic bracket/quote pairing with nvim-autopairs and comment toggling with Comment.nvim. |
-| Formatting | Conform formats Lua with StyLua, Rust with rustfmt, and web/configuration files with Prettier. Format a buffer or visual selection manually, with an attached LSP formatter as a fallback. Format-on-save is not configured. |
+| Formatting | Conform formats Lua with StyLua, Rust with rustfmt, C/C++ with clang-format, Fortran with fprettify or findent, and web/configuration files with Prettier. Format a buffer or visual selection manually, with an attached LSP formatter as a fallback. Format-on-save is not configured. |
 | Git | Gitsigns shows changes in the gutter and supports navigating, previewing, staging, and resetting hunks. Diffview adds changed-file review, revision comparison, file history, and conflict resolution. |
 | Bookmarks | Harpoon keeps a small persistent list of files per working directory, with direct jumps and an editable menu. |
 | Surround editing | nvim-surround adds, changes, and removes quotes, brackets, tags, and other delimiters. |
@@ -24,7 +24,7 @@ A lightweight, modular Lua configuration managed by lazy.nvim, with tools for Ja
 | Icons | nvim-web-devicons and mini.icons provide file-type icons for the status line, pickers, file explorer, Git review, and markdown code blocks. They require a Nerd Font in the terminal. |
 | Health check | `:ConfigHealth` checks external executables, Tree-sitter CLI compatibility, configured Mason packages, and running language servers. |
 | Terminal | ToggleTerm opens a horizontal terminal with a height of 15 lines. |
-| Debugging | nvim-dap and nvim-dap-ui provide breakpoints, stepping, a debugger UI, Rust debugging through CodeLLDB, and JavaScript/compiled TypeScript debugging through the Node debug adapter. |
+| Debugging | nvim-dap and nvim-dap-ui provide breakpoints, stepping, a debugger UI, Rust, C/C++, and Fortran debugging through CodeLLDB, and JavaScript/compiled TypeScript debugging through the Node debug adapter. |
 | Color scheme | Everforest dark with the medium-contrast grey background, loaded at startup so every plugin picks up its colors. |
 | Centered layout | no-neck-pain.nvim centers the editing window at 120 columns automatically on startup and in new tabs, padding both sides with empty buffers. |
 | Status line | Lualine displays mode, branch, diagnostics, filename, LSP status, filetype, progress, and cursor position. |
@@ -32,8 +32,8 @@ A lightweight, modular Lua configuration managed by lazy.nvim, with tools for Ja
 | Sessions | Persistence automatically saves workspace sessions on exit, with manual project restore, session selection, and last-session restore. |
 | Keybinding help | Which-key displays available mappings and groups for search, LSP, Git hunks, and debugging. |
 | Tool management | Mason and mason-tool-installer automatically install missing language servers, formatters, and debug adapters from the list in `lua/plugins/mason.lua`. Existing tools are not automatically upgraded. |
-| Project inspection | `:ProjectRoot` prints the nearest root containing `package.json`, `Cargo.toml`, or `.git`. It does not change the working directory. |
-| Tree-sitter | Installs JavaScript, TypeScript, TSX, Rust, Lua, Vim, Vimdoc, query, Markdown, and inline Markdown parsers asynchronously and enables native syntax highlighting. Parsers are updated with the plugin through `:TSUpdate`. |
+| Project inspection | `:ProjectRoot` prints the nearest root containing `package.json`, `Cargo.toml`, `CMakeLists.txt`, `compile_commands.json`, `Makefile`, `fpm.toml`, `.fortls`, or `.git`. It does not change the working directory. |
+| Tree-sitter | Installs JavaScript, TypeScript, TSX, Rust, C, C++, CMake, Fortran, Lua, Vim, Vimdoc, query, Markdown, and inline Markdown parsers asynchronously and enables native syntax highlighting. Parsers are updated with the plugin through `:TSUpdate`. |
 
 ## Install on macOS
 
@@ -86,8 +86,8 @@ After plugins are installed, restart Neovim. mason-tool-installer checks for mis
 
 | Tools | Mason packages |
 | --- | --- |
-| Language servers | `typescript-language-server`, `rust-analyzer`, `lua-language-server`, `eslint-lsp` |
-| Formatters | `stylua`, `prettier` |
+| Language servers | `typescript-language-server`, `rust-analyzer`, `lua-language-server`, `eslint-lsp`, `clangd`, `fortls` |
+| Formatters | `stylua`, `prettier`, `clang-format` |
 | Debug adapters | `codelldb`, `js-debug-adapter` |
 
 Open `:Mason` to watch progress. Keep Neovim open until installation completes, then restart it before opening your project so newly installed language servers can attach:
@@ -101,11 +101,11 @@ The tool list lives in `lua/plugins/mason.lua`. Existing tools are left at their
 
 Mason adds its executables to Neovim's `PATH`. Language-server configuration lives in `lua/plugins/lsp.lua`, which loads Mason and completion capabilities before enabling the servers. No mason-lspconfig integration is needed. Rust itself and rustfmt remain managed by rustup; install the formatter with `rustup component add rustfmt`. Homebrew/system tools such as Neovim, Node.js, ripgrep, fd, and the Tree-sitter CLI are installed separately using the prerequisites above.
 
-`ts_ls`, `rust_analyzer`, `lua_ls`, and `eslint` are enabled here. Lua includes language-server completion and diagnostics, Neovim API support through lazydev, snippets, Tree-sitter highlighting, and StyLua formatting. To add another language server, install it and enable its configuration in `lua/plugins/lsp.lua`.
+`ts_ls`, `rust_analyzer`, `lua_ls`, `eslint`, `clangd`, and `fortls` are enabled here. Lua includes language-server completion and diagnostics, Neovim API support through lazydev, snippets, Tree-sitter highlighting, and StyLua formatting. For C/C++ projects using CMake or Make, generate a `compile_commands.json` (for example with `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`) so `clangd` can resolve includes and compiler flags. For Fortran projects, place a `.fortls` configuration file in the project root to customize `fortls` options. To add another language server, install it and enable its configuration in `lua/plugins/lsp.lua`.
 
 ### 5. Check the setup
 
-Run `:ConfigHealth` for the combined configuration report, or `:checkhealth`, `:checkhealth mason`, and `:checkhealth vim.lsp` to investigate missing tools. Use `:ConformInfo` to check formatter availability. Open a JavaScript, TypeScript, Rust, or Lua project file to check that its language server attaches.
+Run `:ConfigHealth` for the combined configuration report, or `:checkhealth`, `:checkhealth mason`, and `:checkhealth vim.lsp` to investigate missing tools. Use `:ConformInfo` to check formatter availability. Open a JavaScript, TypeScript, Rust, C/C++, Fortran, or Lua project file to check that its language server attaches.
 
 Tree-sitter requires `tree-sitter`, a C compiler, `curl`, and `tar` on your `PATH`. The macOS prerequisites above provide these tools. Initial parser installation runs asynchronously; highlighting starts when installation completes. Use `:checkhealth nvim-treesitter` to diagnose installation problems and `:TSUpdate` to update parsers.
 
@@ -238,6 +238,7 @@ Window and buffer close actions do not force-discard unsaved changes. `:bdelete`
 | `<Space>lr` | Rename symbol |
 | `<Space>lR` | Find references with Telescope |
 | `<Space>la` | Show code actions |
+| `<Space>lh` | Switch between C/C++ source and header files (when `clangd` is attached) |
 | `<Space>lf` | Format the buffer or visual selection with Conform, using LSP formatting as a fallback; available without an attached LSP |
 | `<Space>ls` | Search document symbols |
 | `<Space>lS` | Search workspace symbols |
@@ -248,7 +249,7 @@ Use `<Space>lr` for rename and `<Space>lR` for the Telescope references picker. 
 
 Formatting is manual: press `<Space>lf` in normal mode for the buffer, or in visual mode for a selection (when the formatter supports ranges). No attached language server is required. Prettier handles JavaScript/JSX, TypeScript/TSX, JSON/JSONC, CSS/SCSS, HTML, YAML, and Markdown. Conform prefers a project's `node_modules/.bin/prettier`, then falls back to Prettier on Neovim's `PATH`, including a Mason installation. Project formatter configuration files are respected.
 
-Prettier and StyLua are installed automatically through Mason. You can also add Prettier to a project's development dependencies with `npm install --save-dev --save-exact prettier`. For Rust, install the formatter with `rustup component add rustfmt`. A Homebrew installation of StyLua is optional because Mason provides it. Use `:ConformInfo` to check executable availability; missing formatters produce a notification when no LSP fallback is available.
+Prettier, StyLua, and clang-format are installed automatically through Mason. You can also add Prettier to a project's development dependencies with `npm install --save-dev --save-exact prettier`. For Rust, install the formatter with `rustup component add rustfmt`. For Fortran, install `fprettify` or `findent` on your `PATH` (neither is distributed via Mason). A Homebrew installation of StyLua is optional because Mason provides it. Use `:ConformInfo` to check executable availability; missing formatters produce a notification when no LSP fallback is available.
 
 ### Completion and snippets
 
@@ -323,6 +324,8 @@ Markdown files render in the buffer automatically. Press `<Space>M` in a markdow
 Wait for the automatic Mason adapter installations to finish before debugging. Open the debugger UI manually with `<Space>du`.
 
 - **Rust:** Run `cargo build`, open a Rust source file, and start debugging. The launch configuration prompts for the executable, initially under the current directory's `target/debug/`. Start Neovim from the crate or workspace root.
+- **C/C++:** Build the binary with debug symbols (`-g`), open a C or C++ source file, and start debugging. The launch configuration prompts for the executable path starting from the project root and runs it with CodeLLDB.
+- **Fortran:** Build the binary with debug symbols (`-g`), open a Fortran source file, and start debugging. The launch configuration prompts for the executable path starting from the project root and runs it with CodeLLDB.
 - **JavaScript:** Open the JavaScript file to run and start debugging. The adapter launches the current file with Node.js, using the workspace directory.
 - **TypeScript:** Compile the project to JavaScript with source maps enabled, open a TypeScript source file, and start debugging. Select the emitted JavaScript entry point when prompted (the default directory is `<project>/dist/`). This configuration launches compiled JavaScript, searches project JavaScript files for source maps, and stops on entry. It does not run TypeScript directly.
 
